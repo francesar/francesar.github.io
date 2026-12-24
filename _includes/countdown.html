@@ -1,0 +1,58 @@
+{% assign timer_id = include.id | default: "countdown-timer" %}
+
+<div
+  id="{{ timer_id }}"
+  class="countdown-box"
+  data-target="{{ include.target }}"
+  data-done="{{ include.done | default: 'Pog time is up!' }}"
+  aria-live="off"
+>
+  Loading countdown...
+</div>
+
+<style>
+  .countdown-box {
+    display: block;
+    width: fit-content;
+    padding: 0.75rem 1.1rem;
+    margin: 1rem auto;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+</style>
+
+<script>
+  (function () {
+    const el = document.getElementById("{{ timer_id }}");
+    if (!el) return;
+
+    const targetMs = new Date(el.dataset.target).getTime();
+    if (Number.isNaN(targetMs)) {
+      el.textContent = "Invalid target date";
+      return;
+    }
+
+    function update() {
+      const remaining = targetMs - Date.now();
+      if (remaining <= 0) {
+        el.textContent = el.dataset.done;
+        clearInterval(intervalId);
+        return;
+      }
+
+      const totalSeconds = Math.floor(remaining / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      const pad = (n) => String(n).padStart(2, "0");
+      el.textContent = `Landing in: ${days}d ${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+    }
+
+    const intervalId = setInterval(update, 1000);
+    update();
+  })();
+</script>
